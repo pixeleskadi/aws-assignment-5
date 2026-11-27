@@ -1,0 +1,19 @@
+version: 0.2
+
+phases:
+  pre_build:
+    commands:
+      - docker --version
+
+  build:
+    commands:
+      - docker build -t assignment5:latest .
+      - docker images
+      - docker run -d --name test-app -p 8080:8080 assignment5:latest
+      - curl --retry 10 --retry-connrefused --retry-delay 2 --fail http://localhost:8080/health
+      - docker logs test-app
+
+  post_build:
+    commands:
+      - test "$CODEBUILD_BUILD_SUCCEEDING" = "1"
+      - echo Container build and health test successful.
